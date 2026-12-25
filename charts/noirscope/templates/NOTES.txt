@@ -1,0 +1,16 @@
+Open the interface:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "noirscope.name" . }} 9090:{{ .Values.service.port }}
+  http://localhost:9090   (user: {{ .Values.auth.adminEmail | default "admin" }})
+The connection is plain HTTP: put it behind HTTPS before exposing it (Ingress or LoadBalancer).
+The secret only creates the first account, admin. Change the password in the interface afterwards. If it is lost:
+  kubectl -n {{ .Release.Namespace }} exec {{ include "noirscope.name" . }}-0 -- /bin/noirscope reset-password {{ .Values.auth.adminEmail | default "admin" }}
+Password:
+  kubectl -n {{ .Release.Namespace }} get secret {{ include "noirscope.secret" . }} -o jsonpath='{.data.admin-password}' | base64 -d
+{{- if .Values.logs.enabled }}
+This release runs unmodified Grafana Loki (AGPL-3.0, https://github.com/grafana/loki).
+{{- end }}
+Then press "Add an app" in the interface: its name, where its logs are saved, and how many days they are kept.
+Without a storage of your own, choose Default: logs are then kept on the volume of this release.
+To invite people, set externalUrl first, so that the links work.
+Alertmanager has no login. A NetworkPolicy shields it, but only if your cluster enforces
+NetworkPolicy; on GKE Standard check that network policy or Dataplane V2 is enabled.

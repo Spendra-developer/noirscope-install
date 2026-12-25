@@ -1,0 +1,10 @@
+groups:
+  - name: basic
+    rules:
+      - record: job:up:count
+        expr: count by (job) (up)
+      - alert: TargetDown
+        expr: up == 0
+        for: 15s
+        labels: { severity: critical }
+        annotations: { summary: "{{ $labels.job }} on {{ $labels.instance }} cannot be reached" }

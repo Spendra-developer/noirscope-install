@@ -1,0 +1,72 @@
+{{- if .Values.alertmanager.enabled }}
+{{- $n := printf "%s-alertmanager" (include "noirscope.name" .) }}
+{{- $labels := include "noirscope.labels" . | replace "\n" ", " }}
+{{- $selector := include "noirscope.selector" (dict "root" . "c" "alertmanager") }}
+apiVersion: v1
+kind: Secret
+metadata: { name: {{ $n }}, labels: { {{- $labels }} } }
+stringData:
+  alertmanager.yml: {{ .Values.alertmanager.config | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: {{ $n }}, labels: { {{- $labels }} } }
+spec:
+  selector:  {{ $selector }}
+  ports: [{ name: http, port: 9093, targetPort: http }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: {{ $n }}, labels: { {{- $labels }} } }
+spec:
+  replicas: 1
+  serviceName: {{ $n }}
+  selector: { matchLabels:  {{ $selector }} }
+  template:
+    metadata:
+      labels:  {{ $selector }}
+      annotations: { checksum/config: {{ .Values.alertmanager.config | sha256sum }} }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {{ include "noirscope.podSecurity" 65534 }}
+      containers:
+        - name: alertmanager
+          image: {{ .Values.alertmanager.image }}
+          args: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]
+          ports: [{ name: http, containerPort: 9093 }]
+          readinessProbe: { httpGet: { path: /-/ready, port: http } }
+          resources: { requests: { cpu: 50m, memory: 128Mi } }
+          securityContext: {{ include "noirscope.containerSecurity" . }}
+          volumeMounts:
+            - { name: data, mountPath: /alertmanager }
+            - { name: config, mountPath: /etc/alertmanager }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: config, secret: { secretName: {{ $n }}, defaultMode: 0440 } }
+        - { name: tmp, emptyDir: {} }
+        {{- if not .Values.persistence.enabled }}
+        - { name: data, emptyDir: {} }
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources: { requests: { storage: 1Gi } }
+  {{- end }}
+---
+# Alertmanager has no login, so only the app may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ $n }}, labels: { {{- $labels }} } }
+spec:
+  podSelector: { matchLabels:  {{ $selector }} }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }} } }
+      ports: [{ port: http }]
+{{- end }}

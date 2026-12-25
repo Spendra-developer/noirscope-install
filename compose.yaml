@@ -1,0 +1,29 @@
+name: noirscope
+services:
+  app:
+    image: ghcr.io/spendra-developer/noirscope:1.0.0
+    command: ["--listen=0.0.0.0:9090", "--loki.bin=/usr/bin/loki", "--password.file=/run/secrets/admin_password", "--dashboards.dir=/etc/noirscope/dashboards", "--external.url=${NOIRSCOPE_URL:-http://localhost:${NOIRSCOPE_PORT:-9090}}"]
+    ports: ["${NOIRSCOPE_BIND:-127.0.0.1}:${NOIRSCOPE_PORT:-9090}:9090"]
+    volumes: ["app-data:/data", "./config:/etc/noirscope:ro"]
+    environment: { NOIRSCOPE_ADMIN_EMAIL: "${NOIRSCOPE_ADMIN_EMAIL:-}" }   # what the first admin signs in with
+    secrets: [admin_password]
+    extra_hosts: ["host.docker.internal:host-gateway"]   # so it can read apps that run directly on this computer
+    networks: [default, private]
+    stop_grace_period: 1m   # time to save the newest logs
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    networks: [private]   # it has no login, so only Noirscope may reach it
+    volumes: ["am-data:/alertmanager", "./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    restart: unless-stopped
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+secrets:
+  admin_password: { file: ./secrets/admin_password }   # see README.md
+networks: { default: {}, private: {} }   # connect your own containers to default, never to private
+volumes: { app-data: {}, am-data: {} }

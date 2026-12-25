@@ -1,0 +1,104 @@
+{{- $n := include "noirscope.name" . }}
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: {{ $n }}, labels: { {{- include "noirscope.labels" . | replace "\n" ", " }} }, annotations: {{ toJson .Values.serviceAccount.annotations }} }
+{{- if .Values.rbac.create }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: {{ .Release.Namespace }}-{{ $n }}, labels: { {{- include "noirscope.labels" . | replace "\n" ", " }} } }
+rules:
+  - { apiGroups: [""], resources: [nodes, nodes/metrics, services, endpoints, pods], verbs: [get, list, watch] }
+  - { apiGroups: [discovery.k8s.io], resources: [endpointslices], verbs: [get, list, watch] }
+  - { apiGroups: [networking.k8s.io], resources: [ingresses], verbs: [get, list, watch] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: {{ .Release.Namespace }}-{{ $n }}, labels: { {{- include "noirscope.labels" . | replace "\n" ", " }} } }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ .Release.Namespace }}-{{ $n }} }
+subjects: [{ kind: ServiceAccount, name: {{ $n }}, namespace: {{ .Release.Namespace }} }]
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: {{ $n }}, labels: { {{- include "noirscope.labels" . | replace "\n" ", " }} } }
+spec:
+  type: {{ .Values.service.type }}
+  selector:  {{ include "noirscope.selector" (dict "root" . "c" "app") }}
+  ports:
+    - { name: http, port: {{ .Values.service.port }}, targetPort: http }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: {{ $n }}, labels: { {{- include "noirscope.labels" . | replace "\n" ", " }} } }
+spec:
+  replicas: 1
+  serviceName: {{ $n }}
+  selector: { matchLabels:  {{ include "noirscope.selector" (dict "root" . "c" "app") }} }
+  template:
+    metadata:
+      labels:  {{ include "noirscope.selector" (dict "root" . "c" "app") }}
+      annotations: { checksum/config: {{ printf "%s%s%s" (include "noirscope.prometheusConfig" .) (toYaml .Values.rules) (include "noirscope.dashboards" .) | sha256sum }} }
+    spec:
+      serviceAccountName: {{ $n }}
+      securityContext: {{ include "noirscope.podSecurity" 65532 }}
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: noirscope
+          image: "{{ required "set image.repository to an image your cluster can pull" .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{ end }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --listen=0.0.0.0:9090
+            - --password.file=/etc/noirscope/secret/admin-password
+            - --dashboards.dir=/etc/noirscope/dashboards
+            {{- with .Values.auth.adminEmail }}
+            - {{ printf "--admin.email=%s" . | quote }}
+            {{- end }}
+            {{- with .Values.trustedProxies }}
+            - --trusted.proxies={{ . }}
+            {{- end }}
+            {{- if .Values.auth.anonymousViewer }}
+            - --anonymous.viewer
+            {{- end }}
+            - --retention={{ .Values.retention }}
+            {{- with include "noirscope.retentionSize" . }}
+            - --retention.size={{ . }}
+            {{- end }}
+            {{- with .Values.externalUrl }}
+            - --external.url={{ . }}
+            {{- end }}
+            {{- if .Values.logs.enabled }}
+            - --loki.bin=/usr/bin/loki
+            {{- end }}
+          ports: [{ name: http, containerPort: 9090 }]
+          startupProbe: { httpGet: { path: /-/ready, port: http }, periodSeconds: 5, failureThreshold: 180 }
+          readinessProbe: { httpGet: { path: /-/ready, port: http } }
+          livenessProbe: { httpGet: { path: /-/healthy, port: http }, failureThreshold: 6 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext: {{ include "noirscope.containerSecurity" . }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+            - { name: config, mountPath: /etc/noirscope/prometheus.yml, subPath: prometheus.yml }
+            - { name: rules, mountPath: /etc/noirscope/rules }
+            - { name: dashboards, mountPath: /etc/noirscope/dashboards }
+            - { name: secret, mountPath: /etc/noirscope/secret, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: config, configMap: { name: {{ $n }} } }
+        - { name: rules, configMap: { name: {{ $n }}-rules } }
+        - { name: dashboards, configMap: { name: {{ $n }}-dashboards } }
+        - { name: secret, secret: { secretName: {{ include "noirscope.secret" . }}, defaultMode: 0440 } }
+        {{- if not .Values.persistence.enabled }}
+        - { name: data, emptyDir: {} }
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources: { requests: { storage: {{ .Values.persistence.size }} } }
+  {{- end }}

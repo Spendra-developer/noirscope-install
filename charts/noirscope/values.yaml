@@ -1,0 +1,34 @@
+image: { repository: ghcr.io/spendra-developer/noirscope, tag: "", digest: "", pullPolicy: IfNotPresent }
+persistence: { enabled: true, size: 30Gi, storageClass: "" }   # metrics, and the logs of apps that use the storage Default
+retention: 15d
+retentionSize: ""             # empty: half of persistence.size; the rest is for logs
+externalUrl: ""
+auth:
+  existingSecret: ""           # needs key admin-password, 12 characters or more. Empty: one is generated.
+                               # Only used to create the admin account on the first start; change it in the interface afterwards.
+  adminEmail: ""               # what the first admin signs in with; empty: the name admin, until an address is added under Settings
+  anonymousViewer: false       # true: anyone who can reach the service may look at everything, without an account; not together with people who may only see chosen apps
+trustedProxies: ""             # pod range of your ingress, for example 10.0.0.0/8, so wrong passwords count per visitor
+rbac: { create: true }
+serviceAccount: { annotations: {} }   # for example to let it use a bucket without a key (GKE, EKS and AKS can do this)
+service: { type: ClusterIP, port: 9090 }
+resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 2Gi } }
+logs: { enabled: true }          # they are stored by an unmodified Loki (AGPL-3.0) inside the same container; its storages are chosen in the interface
+alertmanager:
+  enabled: true
+  image: prom/alertmanager:v0.35.1
+  config: |
+    route: { receiver: none, group_by: [alertname, job] }
+    receivers: [{ name: none }]
+rules:
+  basic.yml: |
+    groups:
+      - name: basic
+        rules:
+          - alert: TargetDown
+            expr: up == 0
+            for: 1m
+            labels: { severity: critical }
+            annotations: { summary: "{{ $labels.job }} on {{ $labels.instance }} cannot be reached" }
+extraScrapeConfigs: []
+dashboards: {}                 # my-team.json: | followed by a dashboard, copied from "settings > json"

@@ -1,0 +1,14 @@
+{
+  "title": "Logs",
+  "description": "An example of a dashboard from a file. Copy this file to add your own.",
+  "folder": "From files",
+  "tags": ["logs"],
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": 30,
+  "variables": [{ "name": "search", "label": "containing", "type": "text" }],
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Lines by job", "grid": { "x": 0, "y": 0, "w": 16, "h": 7 }, "queries": [{ "source": "logs", "expr": "sum by (job) (count_over_time({job=~\".+\"} |= \"$search\" [$__interval]))", "legend": "{{job}}" }], "options": { "draw": "bars", "stack": true, "min": 0 } },
+    { "id": 2, "type": "text", "title": "About", "grid": { "x": 16, "y": 0, "w": 8, "h": 7 }, "options": { "text": "This dashboard comes from `config/dashboards/logs.json`.\n\n- Change the file, then run `docker compose kill -s HUP app`\n- Or press **save a copy** and edit the copy here" } },
+    { "id": 3, "type": "logs", "title": "Newest lines", "grid": { "x": 0, "y": 7, "w": 24, "h": 14 }, "queries": [{ "source": "logs", "expr": "{job=~\".+\"} |= \"$search\"" }], "options": { "limit": 200 } }
+  ]
+}

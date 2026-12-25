@@ -1,0 +1,2 @@
+route: { receiver: none, group_by: [alertname, job] }
+receivers: [{ name: none }]   # add Slack, email or webhook settings here
