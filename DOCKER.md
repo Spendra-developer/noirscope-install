@@ -10,6 +10,7 @@ Then, in that folder:
     docker compose up -d
 
 Open http://localhost:9090. Sign in with that email address; the password is in `secrets/admin_password`.
+If you installed it on a server, run `ssh -L 9090:localhost:9090 you@your-server` on your own computer first, and leave it open.
 Without an address, sign in with the name `admin` and add yours under Settings.
 The folder is private to you (700). The file itself must be readable by the container's own user (444).
 
@@ -76,5 +77,14 @@ Get the newest files of this repository, then:
     docker compose pull
     docker compose up -d
 
-Your data stays. Make a copy of the volume `noirscope_app-data` first: an update can change how data is saved, and then
-the older version cannot read it any more.
+Your data stays. Make a copy first: an update can change how data is saved, and then the older version cannot read it any more.
+Noirscope is off for this short time, and the copy holds your keys and passwords, so keep it private.
+
+    docker compose stop app
+    (umask 077; docker run --rm -v noirscope_app-data:/data:ro alpine:3 tar cz -C /data . > noirscope-backup.tgz)
+
+To go back, get the files of the older version (for example `git checkout v1.0.0`), then:
+
+    docker compose stop app
+    docker run --rm -i -v noirscope_app-data:/data alpine:3 sh -c 'find /data -mindepth 1 -delete && tar xz -C /data' < noirscope-backup.tgz
+    docker compose up -d

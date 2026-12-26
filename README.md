@@ -7,7 +7,7 @@ logs with Loki, which it starts by itself, unmodified. It checks the alerts and 
 
 Noirscope is **free to use**, also in a business. Its source code is not public; see [Licence](#licence) for what you may do.
 
-**Version 1.0.0.** It is tested in Chrome, and not yet in Safari or Firefox.
+**Version 1.0.1.** It is tested in Chrome, and not yet in Safari or Firefox.
 
 ## Install
 
@@ -15,12 +15,12 @@ Noirscope is **free to use**, also in a business. Its source code is not public;
 
 **With Helm** (Kubernetes 1.29 or newer):
 
-    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.0.0 -n monitoring --create-namespace
+    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.0.1 -n monitoring --create-namespace
 
 The notes printed after the install show how to open it and where the password is. The chart is also in `charts/noirscope`,
 if you want to read its settings first.
 
-The image `ghcr.io/spendra-developer/noirscope:1.0.0` runs on Intel/AMD and ARM machines.
+The image `ghcr.io/spendra-developer/noirscope:1.0.1` runs on Intel/AMD and ARM machines.
 
 ## First steps
 
