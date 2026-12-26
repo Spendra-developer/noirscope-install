@@ -72,8 +72,10 @@ Set `NOIRSCOPE_PORT` in `.env` to use another port. Alertmanager has no login, s
 
 ## Update
 
-Get the newest files of this repository, then:
+In the folder of this repository:
 
+    git checkout main
+    git pull
     docker compose pull
     docker compose up -d
 
