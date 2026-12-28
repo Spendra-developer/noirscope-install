@@ -1,7 +1,7 @@
 name: noirscope
 services:
   app:
-    image: ghcr.io/spendra-developer/noirscope:1.0.1
+    image: ghcr.io/spendra-developer/noirscope:1.1.0
     command: ["--listen=0.0.0.0:9090", "--loki.bin=/usr/bin/loki", "--password.file=/run/secrets/admin_password", "--dashboards.dir=/etc/noirscope/dashboards", "--external.url=${NOIRSCOPE_URL:-http://localhost:${NOIRSCOPE_PORT:-9090}}"]
     ports: ["${NOIRSCOPE_BIND:-127.0.0.1}:${NOIRSCOPE_PORT:-9090}:9090"]
     volumes: ["app-data:/data", "./config:/etc/noirscope:ro"]
