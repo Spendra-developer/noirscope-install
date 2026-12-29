@@ -80,7 +80,7 @@ In the folder of this repository:
     docker compose up -d
 
 Your data stays. Make a copy first: an update can change how data is saved, and then the older version cannot read it any more.
-This is so for 1.1.0: going back to 1.0.1 or 1.0.0 only works with the copy.
+This is so since 1.1.0: going back to 1.0.1 or 1.0.0 only works with the copy.
 Noirscope is off for this short time, and the copy holds your keys and passwords, so keep it private.
 
     docker compose stop app

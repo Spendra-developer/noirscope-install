@@ -7,7 +7,7 @@ logs with Loki, which it starts by itself, unmodified. It checks the alerts and 
 
 Noirscope is **free to use**, also in a business. Its source code is not public; see [Licence](#licence) for what you may do.
 
-**Version 1.1.0.** It is tested in Chrome, and not yet in Safari or Firefox.
+**Version 1.1.1.** It is tested in Chrome, and not yet in Safari or Firefox.
 
 ## Install
 
@@ -15,12 +15,12 @@ Noirscope is **free to use**, also in a business. Its source code is not public;
 
 **With Helm** (Kubernetes 1.29 or newer):
 
-    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.0 -n monitoring --create-namespace
+    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.1 -n monitoring --create-namespace
 
 The notes printed after the install show how to open it and where the password is. The chart is also in `charts/noirscope`,
 if you want to read its settings first.
 
-The image `ghcr.io/spendra-developer/noirscope:1.1.0` runs on Intel/AMD and ARM machines.
+The image `ghcr.io/spendra-developer/noirscope:1.1.1` runs on Intel/AMD and ARM machines.
 
 ## First steps
 
@@ -34,17 +34,17 @@ The image `ghcr.io/spendra-developer/noirscope:1.1.0` runs on Intel/AMD and ARM 
 4. **Settings > Alert messages** connects Slack or email. A test message shows whether it works.
 5. **Settings** also has your password, the look, and where to change how long data is kept.
 
-## Noris AI (optional)
+## noirscope AI (optional)
 
-Noris answers questions about the logs of an app, in your own words, and shows the lines that prove its answer. It can also
+It answers questions about the logs of an app, in your own words, and shows the lines that prove its answer. It can also
 write the query for a panel, or for the Metrics and Logs pages: say what you want to see, check it, and use it.
 
-- It is off until an admin turns it on in **Settings > Noris AI**, with your own key from Anthropic. You pay Anthropic for
+- It is off until an admin turns it on in **Settings > noirscope AI**, with your own key from Anthropic. You pay Anthropic for
   what you use, and you set a monthly limit. Each answer shows what it cost.
 - To answer, it sends your question and the lines, metrics and code it needs to Anthropic. Values that look like passwords,
   keys and email addresses are hidden first. That finds most of them, not all. While it is off, nothing is sent.
 - If you connect the GitHub repository of an app, it can point to the line of code and suggest a fix. You can open that as a
-  pull request. Noris never merges anything.
+  pull request. It never merges anything.
 - It can be wrong. Check what it says before you change something.
 
 ## Apps on a plain server (PM2, systemd)
