@@ -63,7 +63,8 @@ write the query for a panel, or for the Metrics and Logs pages: say what you wan
 
 Your app does not need Docker or Kubernetes. After **Add an app**, Noirscope asks how your
 app runs (PM2, systemd or a log file) and gives you one ready command. A small reader follows the log file or the systemd service and sends new lines. It only reads: your app is
-not changed or restarted. It hides values that look like passwords, tokens and cookies before sending.
+not changed or restarted. It hides some passwords, tokens and
+keys before sending, but not all of them. Do not send logs that contain secrets.
 
 ## Finding logs
 
@@ -99,18 +100,20 @@ Each app has a page **Alerts**. You choose what to watch, and see at once whethe
 
 | Alert | Example |
 |---|---|
-| The app does not answer | for 2 minutes. Every new app has this one |
+| The app does not answer | for 2 minutes. Every new app has this one; it needs a metrics address |
 | Its logs stop | no new line for 30 minutes |
 | Too many log lines | more than 10 errors with the word "payment" in 5 minutes |
 | Too much memory or CPU | over 500 MB for 5 minutes |
 | Another metric | your own PromQL query, over or under a limit |
 
+- An app that only sends logs is not watched until you add **Its logs stop** yourself.
 - An admin connects **Slack or email** in Settings, for all apps or for chosen ones. Programs that take the same
   messages as Slack, such as Mattermost, work too.
 - You get one message when a problem starts, reminders if you want them, and one when it has been over for 2 minutes.
 - If Slack or your mail server is down, Noirscope tries again for a day. The page **Alerts** shows what was sent.
 - The Slack link and the mail password are saved in the data folder of Noirscope and never shown again.
 - If Noirscope itself or its server is off, nobody is told. Let a free uptime service watch the address `/-/healthy`.
+  Watch the free space on the disk with another tool: when it is full, alerts can stop.
 
 Rule files in the format of Prometheus also work. Their messages go through Alertmanager, which you set up in its own file.
 
@@ -139,7 +142,10 @@ The server checks this for every request. Metrics belong to an app when their `j
 
 ## Problems and ideas
 
-Open an issue in this repository, and say which version you use (**Status** in the menu shows it). Do not put passwords, keys or private logs in it.
+Look at the [known problems](KNOWN-PROBLEMS.md) first. Then open an issue in this repository, or write to support@spendra.in, and say which
+version you use (**Status** in the menu shows it). Do not put passwords, keys or private logs in it.
+
+A security problem? Please do not open an issue, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
