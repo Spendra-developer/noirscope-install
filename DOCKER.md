@@ -1,4 +1,43 @@
-# Run Noirscope with Docker Compose
+# Run Noirscope with Docker
+
+## One command
+
+    docker run -d --name noirscope --restart unless-stopped \
+      -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
+      --add-host host.docker.internal:host-gateway \
+      ghcr.io/spendra-developer/noirscope:1.1.2
+    docker logs noirscope
+
+The log shows the first password; it can take a few seconds. Open http://localhost:9090 and sign in as `admin`.
+The log keeps that password, so change it under Settings. Lost it?
+
+    docker exec noirscope /bin/noirscope reset-password admin
+
+Only this computer can open it. To give it an address of its own, put a web server with HTTPS in front, as described in
+[Let other people in](#let-other-people-in). Then start it again with that address. Your data stays:
+
+    docker stop -t 60 noirscope && docker rm noirscope
+    docker run -d --name noirscope --restart unless-stopped \
+      -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
+      --add-host host.docker.internal:host-gateway \
+      -e NOIRSCOPE_URL=https://watch.example.com \
+      ghcr.io/spendra-developer/noirscope:1.1.2
+
+To update, make a copy first, and then start the new version. Add `-e NOIRSCOPE_URL=...` again if you use it.
+
+    docker stop -t 60 noirscope
+    (umask 077; docker run --rm -v noirscope-data:/data:ro alpine:3 tar cz -C /data . > noirscope-backup.tgz)
+    docker rm noirscope
+    docker run -d --name noirscope --restart unless-stopped \
+      -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
+      --add-host host.docker.internal:host-gateway \
+      ghcr.io/spendra-developer/noirscope:1.1.2
+
+If a container sends its logs to it, or it reads the metrics of one, connect it to their network again after that:
+
+    docker network connect --alias app noirscope_default noirscope
+
+## Docker Compose
 
 You need Docker, and the files of this repository: download them as a ZIP from its page, or use `git clone`.
 Then, in that folder:
@@ -43,7 +82,7 @@ kept, and (optional) the address of its metrics. Noirscope runs in a container, 
 | Your app runs | Address to enter |
 |---|---|
 | directly on this computer | `http://host.docker.internal:3000/metrics` |
-| in another container | join it to the `noirscope_default` network, then `http://container-name:3000/metrics` |
+| in another container | join it to the `noirscope_default` network (with one command, make it first: `docker network create noirscope_default; docker network connect --alias app noirscope_default noirscope`), then `http://container-name:3000/metrics` |
 | on another machine | `http://its-address:3000/metrics` |
 
 ## Where logs are saved
@@ -70,7 +109,7 @@ The keys of your storages are in the volume `noirscope_app-data`, readable only 
 
 Set `NOIRSCOPE_PORT` in `.env` to use another port. Alertmanager has no login, so it is not published to the host.
 
-## Update
+## Update with Docker Compose
 
 In the folder of this repository:
 

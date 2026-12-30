@@ -7,20 +7,32 @@ logs with Loki, which it starts by itself, unmodified. It checks the alerts and 
 
 Noirscope is **free to use**, also in a business. Its source code is not public; see [Licence](#licence) for what you may do.
 
-**Version 1.1.1.** It is tested in Chrome, and not yet in Safari or Firefox.
+**Version 1.1.2.** It is tested in Chrome, and not yet in Safari or Firefox.
 
 ## Install
 
-**With Docker Compose:** follow [DOCKER.md](DOCKER.md).
+**With one command** (Docker):
+
+    docker run -d --name noirscope --restart unless-stopped \
+      -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
+      --add-host host.docker.internal:host-gateway \
+      ghcr.io/spendra-developer/noirscope:1.1.2
+    docker logs noirscope
+
+The log shows the first password. Open http://localhost:9090, sign in as `admin`, and change the password under Settings.
+Your data is in the volume `noirscope-data`. [DOCKER.md](DOCKER.md#one-command) has the update and your own address.
+
+**With Docker Compose:** follow [DOCKER.md](DOCKER.md#docker-compose). It also shows the numbers of the server itself, such as
+CPU and memory, and sends the alerts of rule files.
 
 **With Helm** (Kubernetes 1.29 or newer):
 
-    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.1 -n monitoring --create-namespace
+    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.2 -n monitoring --create-namespace
 
 The notes printed after the install show how to open it and where the password is. The chart is also in `charts/noirscope`,
 if you want to read its settings first.
 
-The image `ghcr.io/spendra-developer/noirscope:1.1.1` runs on Intel/AMD and ARM machines.
+The image `ghcr.io/spendra-developer/noirscope:1.1.2` runs on Intel/AMD and ARM machines.
 
 ## First steps
 
