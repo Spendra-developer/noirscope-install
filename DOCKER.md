@@ -5,7 +5,7 @@
     docker run -d --name noirscope --restart unless-stopped \
       -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
       --add-host host.docker.internal:host-gateway \
-      ghcr.io/spendra-developer/noirscope:1.1.3
+      ghcr.io/spendra-developer/noirscope:1.1.4
     docker logs noirscope
 
 The log shows the first password; it can take a few seconds. Open http://localhost:9090 and sign in as `admin`.
@@ -21,7 +21,7 @@ Only this computer can open it. To give it an address of its own, put a web serv
       -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
       --add-host host.docker.internal:host-gateway \
       -e NOIRSCOPE_URL=https://watch.example.com \
-      ghcr.io/spendra-developer/noirscope:1.1.3
+      ghcr.io/spendra-developer/noirscope:1.1.4
 
 To update, make a copy first, and then start the new version. Add `-e NOIRSCOPE_URL=...` again if you use it.
 
@@ -31,7 +31,7 @@ To update, make a copy first, and then start the new version. Add `-e NOIRSCOPE_
     docker run -d --name noirscope --restart unless-stopped \
       -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
       --add-host host.docker.internal:host-gateway \
-      ghcr.io/spendra-developer/noirscope:1.1.3
+      ghcr.io/spendra-developer/noirscope:1.1.4
 
 If a container sends its logs to it, or it reads the metrics of one, connect it to their network again after that:
 

@@ -7,7 +7,7 @@ logs with Loki, which it starts by itself, unmodified. It checks the alerts and 
 
 Noirscope is **free to use**, also in a business. Its source code is not public; see [Licence](#licence) for what you may do.
 
-**Version 1.1.3.** It is tested in Chrome, and not yet in Safari or Firefox.
+**Version 1.1.4.** It is tested in Chrome, and not yet in Safari or Firefox.
 
 ## Install
 
@@ -16,7 +16,7 @@ Noirscope is **free to use**, also in a business. Its source code is not public;
     docker run -d --name noirscope --restart unless-stopped \
       -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
       --add-host host.docker.internal:host-gateway \
-      ghcr.io/spendra-developer/noirscope:1.1.3
+      ghcr.io/spendra-developer/noirscope:1.1.4
     docker logs noirscope
 
 The log shows the first password. Open http://localhost:9090, sign in as `admin`, and change the password under Settings.
@@ -27,12 +27,12 @@ CPU and memory, and sends the alerts of rule files.
 
 **With Helm** (Kubernetes 1.29 or newer):
 
-    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.3 -n monitoring --create-namespace
+    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.4 -n monitoring --create-namespace
 
 The notes printed after the install show how to open it and where the password is. The chart is also in `charts/noirscope`,
 if you want to read its settings first.
 
-The image `ghcr.io/spendra-developer/noirscope:1.1.3` runs on Intel/AMD and ARM machines.
+The image `ghcr.io/spendra-developer/noirscope:1.1.4` runs on Intel/AMD and ARM machines.
 
 ## First steps
 
@@ -106,14 +106,17 @@ Each app has a page **Alerts**. You choose what to watch, and see at once whethe
 | Too much memory or CPU | over 500 MB for 5 minutes |
 | Another metric | your own PromQL query, over or under a limit |
 
-- An app that only sends logs is not watched until you add **Its logs stop** yourself.
+- An app that only sends logs is not watched until you press **Tell me when its logs stop** on its Alerts page. Until then
+  Noirscope says that nothing is checked, and not "All quiet".
 - An admin connects **Slack or email** in Settings, for all apps or for chosen ones. Programs that take the same
   messages as Slack, such as Mattermost, work too.
 - You get one message when a problem starts, reminders if you want them, and one when it has been over for 2 minutes.
 - If Slack or your mail server is down, Noirscope tries again for a day. The page **Alerts** shows what was sent.
 - The Slack link and the mail password are saved in the data folder of Noirscope and never shown again.
-- If Noirscope itself or its server is off, nobody is told. Let a free uptime service watch the address `/-/healthy`.
-  Watch the free space on the disk with another tool: when it is full, alerts can stop.
+- Noirscope also tells you about itself: when its disk is 80% full and again above 90%, when alerts cannot be checked for
+  10 minutes, when a log storage does not work, and when nothing can be saved.
+- If Noirscope itself or its server is off, nobody is told. Let a free uptime service watch the address `/-/healthy`. It
+  answers 200, or 503 with the reason.
 
 Rule files in the format of Prometheus also work. Their messages go through Alertmanager, which you set up in its own file.
 

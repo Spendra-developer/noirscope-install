@@ -1,11 +1,14 @@
 name: noirscope
 services:
   app:
-    image: ghcr.io/spendra-developer/noirscope:1.1.3
+    image: ghcr.io/spendra-developer/noirscope:1.1.4
     command: ["--listen=0.0.0.0:9090", "--loki.bin=/usr/bin/loki", "--password.file=/run/secrets/admin_password", "--dashboards.dir=/etc/noirscope/dashboards", "--external.url=${NOIRSCOPE_URL:-http://localhost:${NOIRSCOPE_PORT:-9090}}"]
     ports: ["${NOIRSCOPE_BIND:-127.0.0.1}:${NOIRSCOPE_PORT:-9090}:9090"]
     volumes: ["app-data:/data", "./config:/etc/noirscope:ro"]
-    environment: { NOIRSCOPE_ADMIN_EMAIL: "${NOIRSCOPE_ADMIN_EMAIL:-}" }   # what the first admin signs in with
+    environment:
+      NOIRSCOPE_ADMIN_EMAIL: "${NOIRSCOPE_ADMIN_EMAIL:-}"   # what the first admin signs in with
+      NOIRSCOPE_RETENTION: "${NOIRSCOPE_RETENTION:-}"   # how long metrics are kept, 15d when empty
+      NOIRSCOPE_TRUSTED_PROXIES: "${NOIRSCOPE_TRUSTED_PROXIES:-}"   # networks of your own web server, which says who the visitor is
     secrets: [admin_password]
     extra_hosts: ["host.docker.internal:host-gateway"]   # so it can read apps that run directly on this computer
     networks: [default, private]

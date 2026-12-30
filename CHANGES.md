@@ -1,5 +1,21 @@
 # Changes
 
+## 1.1.4
+
+This version saves its data in a new way. Going back to an older one only works with a copy made before the update.
+
+- **"All quiet" is only said when every app is really checked.** Otherwise Noirscope says "Cannot be checked" or "Nothing is
+  checked yet", and for which apps. For an app that only sends logs, one click adds the alert "Its logs stop".
+- **A message when the disk gets full**, at 80% and at 90%, and when there is space again. It goes to the places for all apps.
+- **A message when alerts cannot be checked for 10 minutes**, when a log storage does not work, or when nothing can be saved.
+- **"Last log" counts only lines that were saved.** Lines that were refused do not count any more.
+- `/-/healthy` answers 503 and says why when the disk is over 90% full, nothing can be saved, a log storage does not work, or
+  alerts are not checked. Docker then shows the container as unhealthy. `/-/live` is new and only says that Noirscope runs;
+  the Helm chart uses it.
+- Status shows the health and the disk. Admins, editors and viewers see a full disk on the first page.
+- With Docker Compose, `NOIRSCOPE_RETENTION` and `NOIRSCOPE_TRUSTED_PROXIES` in `.env` work now.
+- Clearer steps for sending logs from a server, steps for people who already have a Slack app, and a Help link in the menu.
+
 ## 1.1.3
 
 **If you use the log reader (PM2, systemd, log files), renew it.** It is a copy on your server, so a new version of Noirscope
