@@ -7,7 +7,7 @@ logs with Loki, which it starts by itself, unmodified. It checks the alerts and 
 
 Noirscope is **free to use**, also in a business. Its source code is not public; see [Licence](#licence) for what you may do.
 
-**Version 1.1.2.** It is tested in Chrome, and not yet in Safari or Firefox.
+**Version 1.1.3.** It is tested in Chrome, and not yet in Safari or Firefox.
 
 ## Install
 
@@ -16,7 +16,7 @@ Noirscope is **free to use**, also in a business. Its source code is not public;
     docker run -d --name noirscope --restart unless-stopped \
       -p 127.0.0.1:9090:9090 -v noirscope-data:/data \
       --add-host host.docker.internal:host-gateway \
-      ghcr.io/spendra-developer/noirscope:1.1.2
+      ghcr.io/spendra-developer/noirscope:1.1.3
     docker logs noirscope
 
 The log shows the first password. Open http://localhost:9090, sign in as `admin`, and change the password under Settings.
@@ -27,12 +27,12 @@ CPU and memory, and sends the alerts of rule files.
 
 **With Helm** (Kubernetes 1.29 or newer):
 
-    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.2 -n monitoring --create-namespace
+    helm install noirscope oci://ghcr.io/spendra-developer/charts/noirscope --version 1.1.3 -n monitoring --create-namespace
 
 The notes printed after the install show how to open it and where the password is. The chart is also in `charts/noirscope`,
 if you want to read its settings first.
 
-The image `ghcr.io/spendra-developer/noirscope:1.1.2` runs on Intel/AMD and ARM machines.
+The image `ghcr.io/spendra-developer/noirscope:1.1.3` runs on Intel/AMD and ARM machines.
 
 ## First steps
 
@@ -63,8 +63,8 @@ write the query for a panel, or for the Metrics and Logs pages: say what you wan
 
 Your app does not need Docker or Kubernetes. After **Add an app**, Noirscope asks how your
 app runs (PM2, systemd or a log file) and gives you one ready command. A small reader follows the log file or the systemd service and sends new lines. It only reads: your app is
-not changed or restarted. It hides some passwords, tokens and
-keys before sending, but not all of them. Do not send logs that contain secrets.
+not changed or restarted. It hides passwords, tokens, keys
+and cookies that it recognises before sending. No program finds all of them, so it is still best not to log them.
 
 ## Finding logs
 
@@ -142,7 +142,7 @@ The server checks this for every request. Metrics belong to an app when their `j
 
 ## Problems and ideas
 
-Look at the [known problems](KNOWN-PROBLEMS.md) first. Then open an issue in this repository, or write to support@spendra.in, and say which
+Look at the [known problems](KNOWN-PROBLEMS.md) and the [changes](CHANGES.md) first. Then open an issue in this repository, or write to support@spendra.in, and say which
 version you use (**Status** in the menu shows it). Do not put passwords, keys or private logs in it.
 
 A security problem? Please do not open an issue, see [SECURITY.md](SECURITY.md).
